@@ -10,95 +10,141 @@
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   background: #f8f6f0;
   color: #343b35;
   font-family: Georgia, serif;
 }
+
 header {
   background: #233e36;
   color: white;
   padding: 25px 6%;
 }
+
 .logo {
   font-size: 32px;
   font-weight: bold;
 }
+
 nav {
   margin-top: 20px;
 }
+
 nav a {
   color: white;
   margin-right: 22px;
   line-height: 2;
   text-decoration: none;
 }
+
 main {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: auto;
-  padding: 30px 20px;
+  padding: 25px 20px;
 }
-.hero {
-  text-align: center;
-  padding: 45px 10px;
+
+.epigraph {
+  text-align: right;
+  margin: 0 0 25px auto;
+  max-width: 450px;
 }
-.arabic {
-  font-size: 48px;
+
+.epigraph .arabic {
+  font-size: 26px;
+  font-weight: normal;
   color: #233e36;
+  margin: 0 0 8px;
 }
-.subtitle {
+
+.epigraph .english {
+  font-size: 15px;
+  font-style: italic;
+  margin: 0 0 8px;
+}
+
+.epigraph .source {
+  font-size: 12px;
   color: #807052;
-  font-size: 20px;
+  margin: 0;
 }
+
 .search {
   background: white;
   border: 1px solid #d8d4ca;
-  padding: 30px;
-  border-radius: 8px;
+  padding: 25px;
+  border-radius: 6px;
 }
+
+.search-row {
+  display: flex;
+  gap: 10px;
+}
+
 input {
-  width: 100%;
-  padding: 15px;
-  font-size: 20px;
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  font-size: 18px;
   border: 1px solid #ccc;
+  border-radius: 4px;
 }
+
 button {
   background: #233e36;
   color: white;
   padding: 12px 25px;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
-  margin-top: 12px;
 }
+
 .books {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
   gap: 20px;
 }
+
 .book {
   background: white;
   border: 1px solid #d8d4ca;
-  padding: 25px;
-  border-radius: 8px;
+  padding: 22px;
+  border-radius: 6px;
 }
+
 section {
-  margin-bottom: 40px;
+  margin-bottom: 35px;
 }
+
+h2 {
+  color: #233e36;
+}
+
 footer {
   background: #233e36;
   color: white;
   text-align: center;
-  padding: 25px;
+  padding: 20px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .search-row {
+    flex-direction: column;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<header>
+<header id="home">
   <div class="logo">LexiProba</div>
+
   <p>A Digital Corpus of Loci Probantes in Arabic Lexicography</p>
+
   <nav>
     <a href="#home">Home</a>
     <a href="#search">Search</a>
@@ -110,27 +156,22 @@ footer {
 
 <main>
 
-<section class="hero" id="home">
+<div class="epigraph">
 
-  <h1 class="arabic" lang="ar" dir="rtl">بِمَ غُفِرَ لَكَ؟</h1>
+  <p class="arabic" lang="ar" dir="rtl">
+    بِمَ غُفِرَ لَكَ؟
+  </p>
 
-  <h2>How is it that you have been forgiven?</h2>
+  <p class="english">
+    How is it that you have been forgiven?
+  </p>
 
-  <p>Bağışlanmana ne vesile oldu?</p>
+  <p class="source">
+    (<span lang="ar" dir="rtl">رسالة الغفران</span>
+    — The Epistle of Forgiveness)
+  </p>
 
-  <p><i>Abū al-ʿAlāʾ al-Maʿarrī — The Epistle of Forgiveness</i></p>
-
-  <small>English translation: Geert Jan van Gelder and Gregor Schoeler</small>
-
-  <hr>
-
-  <h1>Ibn al-Qāriḥ’s Journey</h1>
-
-  <p class="subtitle">İbnü’l-Kārih’in Yolculuğu</p>
-
-  <p lang="ar" dir="rtl">رِحْلَةُ ابْنِ الْقَارِحِ</p>
-
-</section>
+</div>
 
 <section class="search" id="search">
 
@@ -138,12 +179,17 @@ footer {
 
   <p>Search for textual evidence in classical Arabic dictionaries.</p>
 
-  <input id="query" type="text" dir="rtl"
-  placeholder="أدخل ثلاث كلمات على الأقل">
+  <form class="search-row" onsubmit="searchCorpus(); return false;">
 
-  <button onclick="searchCorpus()">Search</button>
+    <input id="query" type="text" dir="rtl"
+    aria-label="Search the corpus"
+    placeholder="أدخل ثلاث كلمات على الأقل">
 
-  <p id="result"></p>
+    <button type="submit">Search</button>
+
+  </form>
+
+  <p id="result" aria-live="polite"></p>
 
 </section>
 
@@ -176,6 +222,7 @@ footer {
   <h2>Corpus Statistics</h2>
 
   <div class="books">
+
     <div class="book">
       <h1>2</h1>
       <p>Selected dictionaries</p>
@@ -190,6 +237,7 @@ footer {
       <h1>—</h1>
       <p>Shared citations</p>
     </div>
+
   </div>
 
 </section>
@@ -199,16 +247,26 @@ footer {
   <h2>About LexiProba</h2>
 
   <p>
-  LexiProba is a digital humanities research project
-  dedicated to the collection, classification and
-  comparative analysis of textual evidence
-  (loci probantes) in classical Arabic lexicography.
+    LexiProba is a digital humanities research project
+    dedicated to the collection, classification and
+    comparative analysis of textual evidence
+    (loci probantes) in classical Arabic lexicography.
   </p>
 
   <p>
-  The initial phase focuses on early Arabic dictionaries
-  of lexical polysemy, beginning with the works of
-  al-Yazīdī and Kurāʿ al-Naml.
+    The initial phase focuses on early Arabic dictionaries
+    of lexical polysemy, beginning with the works of
+    al-Yazīdī and Kurāʿ al-Naml.
+  </p>
+
+  <h3>Epigraph</h3>
+
+  <p>
+    Abū al-ʿAlāʾ al-Maʿarrī,
+    <i>The Epistle of Forgiveness</i>
+    (<span lang="ar" dir="rtl">رسالة الغفران</span>).
+    English translation by Geert Jan van Gelder
+    and Gregor Schoeler.
   </p>
 
   <p><i>Research prototype — Under development</i></p>
