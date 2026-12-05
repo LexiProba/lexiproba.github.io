@@ -21,5 +21,27 @@ browseButton.onclick=()=>{
 function renderNew(){const needle=norm(q.value);const found=records.filter(r=>(dict.value==='all'||r.dictionary===dict.value)&&(type.value==='all'||r.type===type.value)&&(!needle||norm([r.text,r.surah||'',r.reference||''].join(' ')).includes(needle)));out.replaceChildren();const show=Boolean(needle)||browse||active; if(!show){status.textContent=records.length+' index records · Enter a search term or browse records.'+error;pager.style.display='none';return;}const pages=Math.max(1,Math.ceil(found.length/pageSize));page=Math.max(1,Math.min(page,pages));status.textContent=found.length+' of '+records.length+' index records'+error;pager.style.display=pages>1?'flex':'none';pageLabel.textContent='Page '+page+' of '+pages;prev.disabled=page===1;next.disabled=page===pages;for(const r of found.slice((page-1)*pageSize,page*pageSize)){const card=document.createElement('article');card.className='record';const id=document.createElement('small');id.textContent=r.id+' · '+(r.dictionary==='kura'?'Kurāʿ al-Naml':'al-Yazīdī')+' · Page(s) '+r.pages.join(', ');const p=document.createElement('p');p.className='arabic';p.dir='rtl';p.lang='ar';p.textContent=r.text;const details=document.createElement('details'),sum=document.createElement('summary'),dl=document.createElement('dl');sum.textContent='View record details';details.append(sum);const fields={'Dictionary':r.dictionary==='kura'?'Al-Munajjad fī al-lugha':'Mā ittafaqa lafẓuhu wa-khtalafa maʿnāhu','Printed page(s)':r.pages.join(', '),'Record type':r.type==='quran'?'Qur’an index record':'Hadith and Athar (classification pending)','Headword':r.headword||pending,'Meaning':r.meaning||pending,...(r.type==='quran'?{'Surah':r.surah,'Qur’an reference':r.reference}:{'Hadith source':pending,'Authenticity':pending}),...(r.index_page?{'Index page':r.index_page}:{}),'Textual variants':pending,'Other dictionaries':pending,'Transcription status':r.notes||pending};for(const [k,v] of Object.entries(fields)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}details.append(dl);card.append(id,p,details);out.append(card)}}
 form.addEventListener('submit',e=>{e.preventDefault();active=true;page=1;renderNew()});form.addEventListener('reset',()=>setTimeout(()=>{browse=false;active=false;page=1;renderNew()},0));q.addEventListener('input',()=>{browse=false;active=false;page=1;renderNew()});for(const el of [dict,type])el.addEventListener('change',()=>{active=true;page=1;renderNew()});
 const intro=document.querySelectorAll('main > p');intro[0].textContent='Hadith, Athar and Qur’an index records · al-Yazīdī and Kurāʿ al-Naml';intro[1].textContent='Preliminary index transcriptions. Dictionary contexts, readings and page references await verification. Index inclusion does not establish attribution or authenticity.';
-try{const response=await fetch('yazidi-hadith-athar.json');if(!response.ok)throw Error(response.status);const rows=await response.json();if(!Array.isArray(rows))throw Error('Invalid data');records.push(...rows.map(r=>({...r,dictionary:'yazidi',type:'index'})));}catch(e){error=' · al-Yazīdī data could not be loaded.';}renderNew();
+try{const response=await fetch('yazidi-hadith-athar.json');if(!response.ok)throw Error(response.status);const rows=await response.json();if(!Array.isArray(rows))throw Error('Invalid data');records.push(...rows.map(r=>({...r,dictionary:'yazidi',type:'index'})));}catch(e){
+    error=' · al-Yazīdī Hadith and Athar data could not be loaded.';
+}
+
+try {
+    const response = await fetch('yazidi-quran.json');
+    if (!response.ok) throw Error(response.status);
+
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw Error('Invalid data');
+
+    records.push(...rows.map(r => ({
+        ...r,
+        dictionary: 'yazidi',
+        type: 'quran'
+    })));
+
+} catch(e) {
+    error += ' · al-Yazīdī Qur’an data could not be loaded.';
+}
+
+renderNew();
+})();
 })();
